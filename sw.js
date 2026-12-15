@@ -1,5 +1,5 @@
 /* 成长记录 service worker — 网络优先更新页面，离线回退缓存 */
-const CACHE = 'growth-journal-v1';
+const CACHE = 'growth-journal-v2';
 const ASSETS = [
   './index.html',
   './manifest.webmanifest',

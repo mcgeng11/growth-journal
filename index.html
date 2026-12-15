@@ -200,9 +200,18 @@
   .rec-live{display:flex;align-items:center;gap:10px;font-size:15px;padding:8px 2px}
   .rec-dot{width:11px;height:11px;border-radius:50%;background:var(--danger);animation:pulse 1.15s ease-in-out infinite;flex:none}
   @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.78)}}
-  .rec-tip{font-size:12px;color:var(--ink-3)}
-  .rec-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+  .rec-tip{font-size:12px;color:var(--ink-3);margin-left:auto}
+  .rec-live-text{
+    margin-top:8px;background:var(--surface-2);border-radius:12px;padding:11px 13px;
+    font-size:15px;line-height:1.65;min-height:72px;max-height:34vh;overflow:auto;
+    white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);
+  }
+  .rec-live-text:empty::before{content:attr(data-placeholder);color:var(--ink-3);font-size:13.5px}
+  .rec-live-note{font-size:12px;color:var(--ink-3);line-height:1.5;margin-top:7px}
+  .rec-live-note:empty{display:none}
+  .rec-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
   .stop-square{width:10px;height:10px;background:#fff;border-radius:3px;display:inline-block;flex:none}
+  .btn:disabled{opacity:.55;pointer-events:none}
 
   .learn-timeline{display:flex;flex-direction:column;gap:12px;margin-top:4px}
   .date-sep{font-size:12px;color:var(--ink-3);padding:10px 4px 0;letter-spacing:.03em}
@@ -237,9 +246,16 @@
   .month-nav svg{width:17px;height:17px}
   #monthLabel{min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 6px;text-align:center;box-shadow:var(--shadow)}
-  .stat span{display:block;font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2}
-  .stat label{display:block;font-size:11.5px;color:var(--ink-3);margin-top:4px}
+  .stat{
+    display:block;width:100%;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px 6px 11px;text-align:center;box-shadow:var(--shadow);
+    color:inherit;transition:transform .1s,background .15s,border-color .15s;
+  }
+  .stat:active{transform:scale(.97)}
+  .stat:hover{border-color:var(--accent)}
+  .stat .stat-num{display:block;font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2}
+  .stat .stat-label{display:block;font-size:11.5px;color:var(--ink-3);margin-top:4px}
+  .stat .stat-more{display:block;font-size:10.5px;color:var(--accent);margin-top:5px;opacity:.9}
   #experimentInput{
     display:block;width:100%;resize:none;border:1px solid var(--line);border-radius:12px;
     background:var(--bg);padding:11px 13px;font-size:15px;line-height:1.6;outline:none;min-height:66px;
@@ -252,6 +268,133 @@
     background:var(--surface-2);border-radius:12px;padding:13px;margin:12px 0 0;
     max-height:300px;overflow:auto;
   }
+
+  /* ---------- 汇总页 / 子页面 ---------- */
+  .sub-head{display:flex;align-items:center;gap:6px;padding:6px 0 14px;min-height:50px}
+  .sub-back{
+    width:40px;height:40px;flex:none;border-radius:50%;
+    display:grid;place-items:center;color:var(--ink-2);transition:background .15s,color .15s;
+  }
+  .sub-back:hover{background:var(--surface-2);color:var(--ink)}
+  .sub-back svg{width:22px;height:22px}
+  .sub-title{flex:1;min-width:0;font-size:20px;font-weight:650;margin:0;letter-spacing:.01em}
+  .month-pick-btn{
+    flex:none;display:inline-flex;align-items:center;gap:4px;
+    font-size:13px;color:var(--ink-2);background:var(--surface);
+    border:1px solid var(--line);border-radius:999px;padding:6px 11px;
+    font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s;
+  }
+  .month-pick-btn:hover{background:var(--surface-2);border-color:var(--accent)}
+  .month-pick-btn svg{width:12px;height:12px;color:var(--ink-3)}
+  .sum-meta{font-size:12.5px;color:var(--ink-3);margin:0 0 12px;line-height:1.5}
+  .sum-meta:empty{display:none}
+  .sum-list{display:flex;flex-direction:column;gap:12px;padding-bottom:12px}
+  .sum-day{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:13px 15px;box-shadow:var(--shadow);
+  }
+  .sum-day-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .sum-date{font-size:13px;font-weight:600;color:var(--ink-2);letter-spacing:.02em}
+  .sum-day-count{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:none}
+  .sum-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .sum-items li{
+    font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;
+    padding-left:15px;position:relative;
+  }
+  .sum-items li::before{
+    content:"";position:absolute;left:2px;top:.65em;width:5px;height:5px;
+    border-radius:50%;background:var(--accent);opacity:.7;
+  }
+
+  .sum-learn-row{
+    width:100%;display:flex;align-items:flex-start;gap:12px;text-align:left;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:13px 12px 13px 14px;box-shadow:var(--shadow);color:inherit;
+    transition:transform .1s,background .15s,border-color .15s;
+  }
+  .sum-learn-row:active{transform:scale(.99)}
+  .sum-learn-row:hover{border-color:var(--accent)}
+  .sum-learn-date{flex:none;width:64px;display:block;font-variant-numeric:tabular-nums;line-height:1.4}
+  .sum-learn-date b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+  .sum-learn-date small{display:block;font-size:11px;color:var(--ink-3)}
+  .sum-learn-main{flex:1;min-width:0;display:block}
+  .sum-learn-title{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    font-size:15px;line-height:1.55;font-weight:500;overflow-wrap:anywhere;
+  }
+  .sum-learn-sub{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-3);margin-top:4px}
+  .sum-learn-sub svg{width:12px;height:12px;flex:none}
+  .sum-learn-chev{flex:none;width:16px;height:16px;color:var(--ink-3);margin-top:2px}
+
+  .day-row{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .day-row-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;text-align:left;color:inherit}
+  .day-row-head .dr-date{display:block;font-size:15px;font-weight:600}
+  .day-row-head .dr-sub{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
+  .day-row-head .chev{width:18px;height:18px;color:var(--ink-3);transition:transform .2s;flex:none}
+  .day-row.open .day-row-head .chev{transform:rotate(180deg)}
+  .day-row-body{padding:12px 15px 14px;border-top:1px solid var(--line)}
+  .day-sec{margin-top:12px}
+  .day-sec:first-child{margin-top:0}
+  .day-sec h3{font-size:11.5px;font-weight:600;color:var(--ink-3);margin:0 0 5px;letter-spacing:.04em}
+  .day-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .day-tag{font-size:11.5px;color:var(--ink-2);background:var(--surface-2);border-radius:999px;padding:2px 9px}
+  .day-learn-item{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+    text-align:left;padding:8px 10px;border-radius:9px;background:var(--surface-2);
+    font-size:13.5px;line-height:1.5;margin-top:6px;color:inherit;
+  }
+  .day-learn-item span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .detail-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:15px;box-shadow:var(--shadow);margin-bottom:10px;
+  }
+  .detail-meta{font-size:12.5px;color:var(--ink-3);margin-bottom:13px}
+  .detail-title-label{font-size:11.5px;color:var(--ink-3);margin-bottom:2px}
+  .detail-title-input{
+    display:block;width:100%;border:none;border-bottom:1px dashed var(--line);outline:none;
+    background:transparent;font-size:19px;font-weight:650;line-height:1.45;
+    padding:4px 0 8px;margin-bottom:12px;border-radius:0;
+  }
+  .detail-title-input:focus{border-bottom-color:var(--accent)}
+  .detail-text{
+    display:block;width:100%;min-height:120px;border:none;outline:none;background:transparent;
+    resize:none;font-size:16px;line-height:1.75;padding:0;
+  }
+  .detail-text::placeholder{color:var(--ink-3)}
+  .detail-audio{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  .detail-audio audio{display:block;width:100%;height:40px}
+  .detail-save-state{font-size:12px;color:var(--ink-3);text-align:right;min-height:18px;padding:4px 4px 0}
+
+  /* ---------- 月份选择弹层 ---------- */
+  .sheet-backdrop{
+    position:fixed;inset:0;z-index:80;background:rgba(20,18,15,.36);
+    display:flex;align-items:flex-end;justify-content:center;
+    opacity:0;transition:opacity .18s;
+  }
+  .sheet-backdrop[hidden]{display:none}
+  .sheet-backdrop.show{opacity:1}
+  .sheet{
+    width:100%;max-width:600px;background:var(--surface);
+    border-radius:20px 20px 0 0;border:1px solid var(--line);border-bottom:none;
+    padding:10px 18px calc(18px + env(safe-area-inset-bottom));
+    max-height:70vh;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.18);
+  }
+  .sheet-handle{width:38px;height:4px;border-radius:999px;background:var(--line);margin:2px auto 12px;flex:none}
+  .sheet h2{font-size:15px;font-weight:600;margin:0 0 10px;text-align:center}
+  .sheet-list{overflow:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:4px}
+  .sheet-month{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:12px 14px;border-radius:12px;background:var(--surface-2);font-size:15px;
+    text-align:left;color:inherit;flex:none;
+  }
+  .sheet-month .sm-count{font-size:12px;color:var(--ink-3)}
+  .sheet-month.current{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .sheet-month.current .sm-count{color:var(--accent)}
+  .sheet-close{margin-top:10px;width:100%;flex:none}
 
   /* ---------- 设置 ---------- */
   .badge{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-3);flex:none}
@@ -421,8 +564,10 @@
           <div class="rec-live">
             <span class="rec-dot" aria-hidden="true"></span>
             <span id="recTime">00:00</span>
-            <span class="rec-tip">正在录音 · 最长 60 秒</span>
+            <span class="rec-tip">正在录音 · 最长 10 分钟</span>
           </div>
+          <div class="rec-live-text" id="recLiveText" data-placeholder="正在聆听，说的话会实时显示在这里…"></div>
+          <div class="rec-live-note" id="recLiveNote"></div>
           <div class="rec-actions">
             <button class="btn ghost" id="recCancel" type="button">取消</button>
             <button class="btn stop" id="recStop" type="button"><span class="stop-square" aria-hidden="true"></span>结束</button>
@@ -450,9 +595,15 @@
       </header>
 
       <section class="stats" aria-label="本月概况">
-        <div class="stat"><span id="statDays">0</span><label>天有记录</label></div>
-        <div class="stat"><span id="statGood">0</span><label>条做得好</label></div>
-        <div class="stat"><span id="statLearn">0</span><label>条学到</label></div>
+        <button class="stat" id="statDaysBtn" type="button" aria-label="查看天有记录汇总">
+          <span class="stat-num" id="statDays">0</span><span class="stat-label">天有记录</span><span class="stat-more">查看 ›</span>
+        </button>
+        <button class="stat" id="statGoodBtn" type="button" aria-label="查看做得好汇总">
+          <span class="stat-num" id="statGood">0</span><span class="stat-label">条做得好</span><span class="stat-more">查看 ›</span>
+        </button>
+        <button class="stat" id="statLearnBtn" type="button" aria-label="查看学到汇总">
+          <span class="stat-num" id="statLearn">0</span><span class="stat-label">条学到</span><span class="stat-more">查看 ›</span>
+        </button>
       </section>
 
       <section class="card">
@@ -486,6 +637,69 @@
           <pre class="prompt-preview" id="promptPreview"></pre>
         </div>
       </details>
+    </section>
+
+    <!-- ========== 做得好汇总 ========== -->
+    <section id="page-sum-good" class="page" aria-label="做得好汇总">
+      <header class="sub-head">
+        <button class="sub-back" type="button" data-back="month" aria-label="返回月度">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <h1 class="sub-title">做得好</h1>
+        <button class="month-pick-btn" type="button" data-month-btn="good" aria-label="选择月份">
+          <span id="goodSumMonthLabel">—</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </header>
+      <p class="sum-meta" id="goodSumMeta"></p>
+      <div class="sum-list" id="goodSumList"></div>
+      <p class="empty-note" id="goodSumEmpty" hidden>这个月还没有「做得好」的记录。</p>
+    </section>
+
+    <!-- ========== 学到汇总 ========== -->
+    <section id="page-sum-learn" class="page" aria-label="学到汇总">
+      <header class="sub-head">
+        <button class="sub-back" type="button" data-back="month" aria-label="返回月度">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <h1 class="sub-title">学到</h1>
+        <button class="month-pick-btn" type="button" data-month-btn="learn" aria-label="选择月份">
+          <span id="learnSumMonthLabel">—</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </header>
+      <p class="sum-meta" id="learnSumMeta"></p>
+      <div class="sum-list" id="learnSumList"></div>
+      <p class="empty-note" id="learnSumEmpty" hidden>这个月还没有「学到」的记录。</p>
+    </section>
+
+    <!-- ========== 按天汇总 ========== -->
+    <section id="page-sum-days" class="page" aria-label="按天汇总">
+      <header class="sub-head">
+        <button class="sub-back" type="button" data-back="month" aria-label="返回月度">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <h1 class="sub-title">天有记录</h1>
+        <button class="month-pick-btn" type="button" data-month-btn="days" aria-label="选择月份">
+          <span id="daysSumMonthLabel">—</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </header>
+      <p class="sum-meta" id="daysSumMeta"></p>
+      <div class="sum-list" id="daysSumList"></div>
+      <p class="empty-note" id="daysSumEmpty" hidden>这个月还没有记录。</p>
+    </section>
+
+    <!-- ========== 学到详情 ========== -->
+    <section id="page-learn-detail" class="page" aria-label="学到详情">
+      <header class="sub-head">
+        <button class="sub-back" type="button" id="detailBack" aria-label="返回到学到汇总">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <h1 class="sub-title">学到详情</h1>
+        <span style="width:40px;flex:none" aria-hidden="true"></span>
+      </header>
+      <div id="detailBody"></div>
     </section>
 
     <!-- ========== 设置 ========== -->
@@ -528,7 +742,7 @@
       </section>
 
       <section class="card about">
-        <p>成长记录 · v0.1</p>
+        <p>成长记录 · v0.2</p>
         <p class="fine">每天两分钟。不打卡，不提醒，不评分。中断不追责。</p>
       </section>
     </section>
@@ -559,6 +773,15 @@
 <div class="toast" id="toast" role="status" aria-live="polite">
   <span id="toastMsg"></span>
   <button id="toastAction" type="button" hidden></button>
+</div>
+
+<div class="sheet-backdrop" id="monthSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="monthSheetTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <h2 id="monthSheetTitle">选择月份</h2>
+    <div class="sheet-list" id="monthSheetList"></div>
+    <button class="btn ghost sheet-close" id="monthSheetClose" type="button">取消</button>
+  </div>
 </div>
 
 <noscript><div class="fatal">需要开启 JavaScript 才能使用成长记录。</div></noscript>
@@ -730,14 +953,20 @@
     asr: {
       recording: false,
       starting: false,
+      stopping: false,
       abandon: false,
       stream: null,
       recorder: null,
       chunks: [],
       startedAt: 0,
+      endingAt: 0,
       timer: null,
-      limitTimer: null
-    }
+      limitTimer: null,
+      live: null,
+      stopDrain: null
+    },
+    subpage: null,
+    monthScrollY: 0
   };
 
   /* ============================================================
@@ -1102,6 +1331,7 @@
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
       text: opts.text || '',
+      title: opts.title || '',
       audio: opts.audio || null,
       audioType: opts.audio ? (opts.audio.type || 'audio/webm') : '',
       durationSec: opts.durationSec || null
@@ -1125,6 +1355,18 @@
       if (!rec) return;
       if ((rec.text || '') === text) return;
       rec.text = text;
+      rec.updatedAt = new Date().toISOString();
+      await idb.put('learnings', rec);
+      state.monthData = null;
+    });
+  }
+  async function saveLearnTitle(id, title) {
+    return withLearnLock(id, async () => {
+      const rec = await idb.get('learnings', id);
+      if (!rec) return;
+      const next = (title || '').trim();
+      if ((rec.title || '') === next) return;
+      rec.title = next;
       rec.updatedAt = new Date().toISOString();
       await idb.put('learnings', rec);
       state.monthData = null;
@@ -1204,20 +1446,52 @@
     await renderLearnings();
   }
 
-  /* ---------- 录音 ---------- */
+  /* ---------- 录音 / 实时转写 ---------- */
+  const MAX_RECORD_MS = 10 * 60 * 1000;
+  const ASR_SR = 16000;
+  const IAT_FRAME_SAMPLES = 640;           // 1280 字节 / 帧（40ms）
+  const IAT_SESSION_SAMPLES = ASR_SR * 55; // 单个讯飞会话最多送 55 秒音频（接口上限 60 秒）
+  const IAT_PUMP_MS = 40;
+  const BATCH_FRAME_MS = 8;
+  const MAX_SEG_SAMPLES = ASR_SR * 55;
+
   function updateRecTime() {
-    const sec = Math.max(0, Math.floor((Date.now() - state.asr.startedAt) / 1000));
+    const end = state.asr.endingAt || Date.now();
+    const sec = Math.max(0, Math.floor((end - state.asr.startedAt) / 1000));
     $('#recTime').textContent = `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`;
   }
   function resetRecordUI() {
     $('#recordIdle').hidden = false;
     $('#recordActive').hidden = true;
     $('#micBtn').disabled = false;
+    $('#recStop').disabled = false;
+    $('#recCancel').disabled = false;
     $('#learnStatus').textContent = '录音会自动转成文字';
+    $('#recLiveText').textContent = '';
+    $('#recLiveNote').textContent = '';
+  }
+  function setLiveNote(live, text) {
+    if (!live || live.dead || state.asr.live !== live) return;
+    const el = $('#recLiveNote');
+    if (el) el.textContent = text || '';
+  }
+  function currentLiveText(live) {
+    if (!live) return '';
+    return live.finalText + (live.current ? joinIatSegs(live.current.segs) : '');
+  }
+  function renderLiveText(live) {
+    if (!live || live.dead || state.asr.live !== live) return;
+    const el = $('#recLiveText');
+    if (!el) return;
+    const t = currentLiveText(live);
+    if (el.textContent !== t) {
+      el.textContent = t;
+      el.scrollTop = el.scrollHeight;
+    }
   }
 
   async function startRecording() {
-    if (state.asr.recording || state.asr.starting) return;
+    if (state.asr.recording || state.asr.starting || state.asr.stopping) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       showToast('这个浏览器不支持录音');
       return;
@@ -1234,6 +1508,19 @@
       if (msg) showToast(msg);
     };
 
+    const cfg = getASRConfig();
+    const hasAsr = !!(cfg.appId && cfg.apiKey && cfg.apiSecret);
+    // 在用户点击的同步阶段创建 AudioContext，避免手机浏览器因失去手势而挂起
+    let preCtx = null;
+    if (hasAsr) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        try { preCtx = new AC({ sampleRate: ASR_SR }); } catch (_) {
+          try { preCtx = new AC(); } catch (__) { preCtx = null; }
+        }
+      }
+    }
+
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -1241,6 +1528,7 @@
       });
     } catch (err) {
       console.warn(err);
+      if (preCtx) { try { preCtx.close(); } catch (_) {} }
       failStart(err && err.name === 'NotAllowedError' ? '没有麦克风权限，请在浏览器设置里允许' : '无法打开麦克风');
       return;
     }
@@ -1255,13 +1543,16 @@
     } catch (err) {
       console.warn(err);
       stream.getTracks().forEach(t => t.stop());
+      if (preCtx) { try { preCtx.close(); } catch (_) {} }
       failStart('这个浏览器无法初始化录音');
       return;
     }
 
     state.asr.starting = false;
     state.asr.recording = true;
+    state.asr.stopping = false;
     state.asr.abandon = false;
+    state.asr.endingAt = 0;
     state.asr.stream = stream;
     state.asr.recorder = recorder;
     state.asr.chunks = [];
@@ -1275,23 +1566,81 @@
 
     $('#recordIdle').hidden = true;
     $('#recordActive').hidden = false;
+    $('#recLiveText').textContent = '';
+    $('#recLiveNote').textContent = '';
+    $('#recStop').disabled = false;
+    $('#recCancel').disabled = false;
     updateRecTime();
     state.asr.timer = setInterval(updateRecTime, 200);
     state.asr.limitTimer = setTimeout(() => {
       if (state.asr.recording) {
-        showToast('已到 60 秒，自动结束');
+        showToast('已到 10 分钟，自动结束并保存');
         stopRecording();
       }
-    }, 60000);
+    }, MAX_RECORD_MS);
+
+    if (hasAsr) {
+      const live = makeLiveAsr(cfg);
+      state.asr.live = live;
+      setLiveNote(live, '实时转写中…');
+      startLiveAsr(live);
+      startPcmCapture(stream, live, preCtx).catch(err => {
+        console.warn('[PCM]', err);
+        if (preCtx) { try { preCtx.close(); } catch (_) {} }
+        if (!live.failed) {
+          live.failed = true;
+          live.error = '实时转写启动失败，录音会正常保存，可在结束后点「转写」补转';
+          setLiveNote(live, live.error);
+        }
+      });
+    } else {
+      state.asr.live = null;
+      $('#recLiveNote').textContent = '未配置转写：本次只保存录音，结束后可手动补文字，或配置密钥后点「转写」';
+    }
     vibrate(12);
   }
 
   function stopRecording() {
-    if (!state.asr.recording) return;
+    if (!state.asr.recording || state.asr.stopping) return;
     state.asr.recording = false;
+    state.asr.stopping = true;
+    state.asr.endingAt = Date.now();
     clearInterval(state.asr.timer);
     clearTimeout(state.asr.limitTimer);
-    try { state.asr.recorder.stop(); } catch (_) {}
+    updateRecTime();
+    $('#recStop').disabled = true;
+    $('#recCancel').disabled = true;
+    const live = state.asr.live;
+    if (state.asr.abandon) {
+      if (live) {
+        live.dead = true;
+        live.stopping = true;
+        clearInterval(live.pumpTimer);
+        stopPcmCapture(live);
+        if (live.current) {
+          const s = live.current;
+          s.done = true;
+          clearTimeout(s.endTimer);
+          detachLiveWs(s);
+          live.current = null;
+        }
+      }
+      state.asr.stopDrain = Promise.resolve('');
+    } else if (live) {
+      state.asr.stopDrain = (async () => {
+        try {
+          stopPcmCapture(live);
+          return await stopLiveAsr(live);
+        } catch (err) {
+          console.warn('[ASR stop]', err);
+          clearInterval(live.pumpTimer);
+          return currentLiveText(live).trim();
+        }
+      })();
+    } else {
+      state.asr.stopDrain = Promise.resolve('');
+    }
+    try { state.asr.recorder.stop(); } catch (_) { onRecorderStop(); }
   }
 
   function cancelRecording() {
@@ -1311,26 +1660,44 @@
     state.asr.chunks = [];
     const recorderMime = state.asr.recorder ? state.asr.recorder.mimeType : '';
     state.asr.recorder = null;
+    const drain = state.asr.stopDrain || Promise.resolve('');
+    state.asr.stopDrain = null;
+    const live = state.asr.live;
+    const hadAsr = !!live;
+    const asrFailed = !!(live && live.failed);
+    const endedAt = state.asr.endingAt || Date.now();
+    const durationSec = Math.max(1, Math.round((endedAt - state.asr.startedAt) / 1000));
+
+    if (abandon) {
+      state.asr.live = null;
+      state.asr.stopping = false;
+      resetRecordUI();
+      return;
+    }
+
+    let text = '';
+    try { text = await drain; } catch (_) { text = ''; }
+    state.asr.live = null;
+    state.asr.stopping = false;
     resetRecordUI();
+    if (!chunks.length) return;
 
-    if (abandon || !chunks.length) return;
-
-    const durationSec = Math.max(1, Math.round((Date.now() - state.asr.startedAt) / 1000));
     const type = recorderMime || chunks[0].type || 'audio/webm';
     const blob = new Blob(chunks, { type });
 
     let rec;
     try {
-      rec = await addLearning({ audio: blob, durationSec });
+      rec = await addLearning({ audio: blob, durationSec, text: (text || '').trim() });
     } catch (err) {
       console.error(err);
       showToast('录音保存失败');
       return;
     }
     await renderLearnings();
-    showToast('录音已保存');
-
-    transcribeRecorded(rec);
+    if (text && text.trim()) showToast('录音已保存并转写');
+    else if (hadAsr && asrFailed) showToast('录音已保存；实时转写中断，可点卡片上的「转写」重试');
+    else if (hadAsr) showToast('录音已保存（未识别到语音文字）');
+    else showToast('录音已保存');
   }
 
   $('#micBtn').addEventListener('click', startRecording);
@@ -1372,12 +1739,23 @@
     setLearnCardStatus(rec.id, '正在读取录音…');
     try {
       const pcm = await decodeToPCM16(rec.audio);
-      setLearnCardStatus(rec.id, '转写中… 0%');
-      const text = await transcribePCM(pcm, (partial, ratio) => {
-        setLearnCardText(rec.id, partial);
-        setLearnCardStatus(rec.id, '转写中… ' + Math.round(ratio * 100) + '%');
-      });
-      if (text && text.trim()) {
+      const segments = splitPcmAtSilence(pcm, ASR_SR);
+      let acc = '';
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        const base = acc;
+        const tag = segments.length > 1 ? `（${i + 1}/${segments.length} 段）` : '';
+        const before = i / segments.length;
+        setLearnCardStatus(rec.id, `转写中${tag}… ${Math.round(before * 100)}%`);
+        const part = await transcribePCM(seg, (partial, ratio) => {
+          setLearnCardText(rec.id, base + partial);
+          setLearnCardStatus(rec.id, `转写中${tag}… ${Math.round((before + ratio / segments.length) * 100)}%`);
+        });
+        acc = base + part;
+        setLearnCardText(rec.id, acc);
+      }
+      const text = acc.trim();
+      if (text) {
         setLearnCardText(rec.id, text);
         await saveLearnText(rec.id, text);
         setLearnCardStatus(rec.id, '已转写');
@@ -1398,21 +1776,23 @@
   /* ---------- 音频解码为 16k 单声道 PCM ---------- */
   async function decodeToPCM16(blob) {
     const arrayBuf = await blob.arrayBuffer();
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) throw new Error('浏览器不支持音频解码');
-    let ctx;
+    let ctx = null;
     try {
-      ctx = new AC({ sampleRate: 16000 });
-    } catch (_) {
-      ctx = new AC();
-    }
+      if (OAC) ctx = new OAC(1, ASR_SR, ASR_SR);
+      else if (AC) {
+        try { ctx = new AC({ sampleRate: ASR_SR }); } catch (_) { ctx = new AC(); }
+      }
+    } catch (_) { ctx = null; }
+    if (!ctx) throw new Error('浏览器不支持音频解码');
     let audioBuf;
     try {
       audioBuf = await ctx.decodeAudioData(arrayBuf);
     } catch (e) {
       throw new Error('无法读取这段录音，请手动补文字。');
     } finally {
-      try { ctx.close(); } catch (_) {}
+      try { if (ctx.close) ctx.close(); } catch (_) {}
     }
     let data = audioBuf.getChannelData(0);
     if (audioBuf.numberOfChannels > 1) {
@@ -1424,8 +1804,8 @@
       }
       data = mix;
     }
-    if (audioBuf.sampleRate !== 16000) {
-      data = resampleLinear(data, audioBuf.sampleRate, 16000);
+    if (audioBuf.sampleRate !== ASR_SR) {
+      data = resampleLinear(data, audioBuf.sampleRate, ASR_SR);
     }
     const out = new Int16Array(data.length);
     for (let i = 0; i < data.length; i++) {
@@ -1433,6 +1813,53 @@
       out[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
     }
     return out;
+  }
+
+  // 把长录音切成 ≤55 秒的片段，优先在停顿（静音）处切，减少断句和讯飞静音结束会话的影响
+  function splitPcmAtSilence(pcm, sr) {
+    const maxLen = sr * 55;
+    if (pcm.length <= maxLen) return [pcm];
+    const minLen = sr * 15;
+    const win = Math.floor(sr * 0.05);
+    const silences = [];
+    let silStart = -1;
+    for (let i = 0; i + win <= pcm.length; i += win) {
+      let sum = 0;
+      for (let j = 0; j < win; j++) { const v = pcm[i + j]; sum += v * v; }
+      const rms = Math.sqrt(sum / win);
+      if (rms < 350) {
+        if (silStart < 0) silStart = i;
+      } else if (silStart >= 0) {
+        if (i - silStart >= sr * 0.6) silences.push({ start: silStart, end: i });
+        silStart = -1;
+      }
+    }
+    if (silStart >= 0 && pcm.length - silStart >= sr * 0.6) silences.push({ start: silStart, end: pcm.length });
+    const cands = silences.map(x => ({ cut: Math.floor((x.start + x.end) / 2), dur: x.end - x.start }));
+    const parts = [];
+    let pos = 0;
+    let guard = 0;
+    while (pcm.length - pos > maxLen && guard++ < 200) {
+      const limit = pos + maxLen;
+      // 超过 8 秒的长停顿优先切（避免触发讯飞 10 秒静音结束会话）
+      const longPause = cands.find(c => c.cut > pos + sr * 2 && c.cut <= limit && c.dur >= sr * 8);
+      let chosen;
+      if (longPause) {
+        chosen = longPause.cut;
+      } else {
+        const inWindow = cands.filter(c => c.cut >= pos + minLen && c.cut <= limit);
+        if (inWindow.length) {
+          inWindow.sort((a, b) => (b.dur - a.dur) || (b.cut - a.cut));
+          chosen = inWindow[0].cut;
+        } else {
+          chosen = limit;
+        }
+      }
+      parts.push(pcm.subarray(pos, chosen));
+      pos = chosen;
+    }
+    if (pos < pcm.length) parts.push(pcm.subarray(pos));
+    return parts;
   }
   function resampleLinear(data, from, to) {
     const ratio = from / to;
@@ -1494,6 +1921,371 @@
     return `转写失败（${code}）：${map[code] || '服务返回错误'}，可手动输入。`;
   }
 
+  function joinIatSegs(segs) {
+    return Array.from(segs.entries()).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('');
+  }
+  function buildIatFrame(cfg, status, chunk) {
+    const frame = {};
+    if (status === 0) {
+      frame.common = { app_id: cfg.appId };
+      frame.business = {
+        language: 'zh_cn',
+        domain: 'iat',
+        accent: 'mandarin',
+        vad_eos: 10000,
+        dwa: 'wpgs',
+        ptt: 1
+      };
+    }
+    if (status === 2) {
+      // 官方文档规定的结束帧：只需 status=2
+      frame.data = { status: 2 };
+    } else {
+      const bytes = new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+      frame.data = {
+        status,
+        format: 'audio/L16;rate=16000',
+        encoding: 'raw',
+        audio: bytesToB64(bytes)
+      };
+    }
+    return JSON.stringify(frame);
+  }
+
+  /* ---------- 实时转写（边录边转，每 55 秒自动续会话） ---------- */
+  function makeLiveAsr(cfg) {
+    return {
+      cfg, failed: false, error: '', dead: false, stopping: false, flushing: false, finished: false,
+      finalText: '', queue: [], pcmCarry: null,
+      current: null, pumpTimer: null, nextSendAt: 0, finishAll: null,
+      audioCtx: null, pcmSource: null, pcmNode: null, pcmSink: null
+    };
+  }
+  function detachLiveWs(s) {
+    if (s && s.ws) {
+      const ws = s.ws;
+      ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null;
+      try { ws.close(); } catch (_) {}
+      s.ws = null;
+    }
+  }
+  function sendLiveFrame(live, s, payload) {
+    if (!s || !s.ws || s.ws.readyState !== 1) return false;
+    try { s.ws.send(payload); return true; }
+    catch (_) {
+      onLiveSessionFail(live, s, '转写发送失败，录音会保存，结束后可点「转写」重试');
+      return false;
+    }
+  }
+  function openLiveSession(live) {
+    if (live.failed || live.dead || live.stopping || live.current) return;
+    const s = {
+      ws: null, open: false, started: false, closing: false, done: false,
+      segs: new Map(), sent: 0, openedAt: 0, endTimer: null
+    };
+    live.current = s;
+    buildXfyunUrl(live.cfg).then(url => {
+      if (live.current !== s || live.failed || live.dead || live.stopping) return;
+      let ws;
+      try { ws = new WebSocket(url); } catch (_) {
+        onLiveSessionFail(live, s, '无法建立转写连接，录音会保存，结束后可点「转写」重试');
+        return;
+      }
+      s.ws = ws;
+      ws.onopen = () => {
+        if (live.current !== s || live.dead) { try { ws.close(); } catch (_) {} return; }
+        s.open = true;
+        s.openedAt = Date.now();
+        pumpLive(live);
+      };
+      ws.onmessage = ev => {
+        if (s.done) return;
+        let msg;
+        try { msg = JSON.parse(ev.data); } catch (_) { return; }
+        if (msg.code && msg.code !== 0) {
+          onLiveSessionFail(live, s, asrErrorText(msg.code) + '录音会保存，结束后可点「转写」重试');
+          return;
+        }
+        const d = msg.data;
+        if (!d) return;
+        if (d.result) {
+          const r = d.result;
+          const sn = r.sn == null ? 0 : r.sn;
+          const text = (r.ws || []).map(w => (w.cw && w.cw[0] ? w.cw[0].w : '')).join('');
+          if (r.pgs === 'rpl' && r.rg) {
+            for (let i = r.rg[0]; i <= r.rg[1]; i++) s.segs.delete(i);
+          }
+          s.segs.set(sn, text);
+          renderLiveText(live);
+        }
+        if (d.status === 2) finishLiveSession(live, s);
+      };
+      ws.onerror = () => {
+        onLiveSessionFail(live, s, '转写连接失败，录音会保存，结束后可点「转写」重试');
+      };
+      ws.onclose = () => {
+        if (live.current === s && !s.done) {
+          if (s.closing) finishLiveSession(live, s);
+          else onLiveSessionFail(live, s, '转写连接中断，录音会保存，结束后可点「转写」重试');
+        }
+      };
+    }).catch(() => {
+      onLiveSessionFail(live, s, '无法生成鉴权信息，录音会保存，结束后可点「转写」重试');
+    });
+  }
+  function finishLiveSession(live, s) {
+    if (!s || s.done) return;
+    s.done = true;
+    clearTimeout(s.endTimer);
+    const text = joinIatSegs(s.segs);
+    if (text) live.finalText += text;
+    if (live.current === s) live.current = null;
+    detachLiveWs(s);
+    renderLiveText(live);
+    if (!live.dead && !live.stopping && !live.failed && state.asr.recording) {
+      openLiveSession(live);
+    }
+    maybeFinishLive(live);
+  }
+  function onLiveSessionFail(live, s, msg) {
+    if (s && s.done) return;
+    if (s) {
+      s.done = true;
+      clearTimeout(s.endTimer);
+      const text = joinIatSegs(s.segs);
+      if (text) live.finalText += text;
+      if (live.current === s) live.current = null;
+      detachLiveWs(s);
+    }
+    if (live.dead) return;
+    if (!live.failed) {
+      live.failed = true;
+      live.error = msg || '转写中断，录音会保存，结束后可点「转写」重试';
+      setLiveNote(live, live.error);
+      renderLiveText(live);
+    }
+    maybeFinishLive(live);
+  }
+  function endLiveSession(live, s) {
+    if (!s || s.done || s.closing) return;
+    if (!s.started || !s.ws || s.ws.readyState !== 1) {
+      finishLiveSession(live, s);
+      return;
+    }
+    s.closing = true;
+    if (!sendLiveFrame(live, s, buildIatFrame(live.cfg, 2, null))) return;
+    s.endTimer = setTimeout(() => { finishLiveSession(live, s); }, 4000);
+  }
+  function pumpLive(live) {
+    if (!live || live.failed || live.dead) return;
+    const s = live.current;
+    if (!s || !s.open || s.closing) return;
+    if (s.started && Date.now() - s.openedAt >= 58000) {
+      endLiveSession(live, s);
+      return;
+    }
+    const now = Date.now();
+    if (now < live.nextSendAt) return;
+    const chunk = live.queue.shift();
+    if (!chunk) return;
+    let ok;
+    if (!s.started) {
+      ok = sendLiveFrame(live, s, buildIatFrame(live.cfg, 0, chunk));
+      if (ok) s.started = true;
+    } else {
+      ok = sendLiveFrame(live, s, buildIatFrame(live.cfg, 1, chunk));
+    }
+    if (!ok) return;
+    s.sent += chunk.length;
+    live.nextSendAt = now + IAT_PUMP_MS;
+    if (s.sent >= IAT_SESSION_SAMPLES) endLiveSession(live, s);
+  }
+  function maybeFinishLive(live) {
+    if (live && live.stopping && !live.current && live.finishAll) live.finishAll();
+  }
+  function startLiveAsr(live) {
+    live.pumpTimer = setInterval(() => pumpLive(live), 25);
+    openLiveSession(live);
+  }
+  function stopLiveAsr(live) {
+    return new Promise(resolve => {
+      if (!live) { resolve(''); return; }
+      live.stopping = true;
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        live.finished = true;
+        clearInterval(live.pumpTimer);
+        resolve(currentLiveText(live).trim());
+      };
+      live.finishAll = finish;
+      const s = live.current;
+      if (live.failed || !s || s.done) {
+        if (s && !s.done) {
+          s.done = true;
+          clearTimeout(s.endTimer);
+          detachLiveWs(s);
+          if (live.current === s) live.current = null;
+        }
+        finish();
+        return;
+      }
+      if (!s.open || !s.ws || s.ws.readyState !== 1 || !s.started) {
+        s.done = true;
+        clearTimeout(s.endTimer);
+        detachLiveWs(s);
+        if (live.current === s) live.current = null;
+        finish();
+        return;
+      }
+      // 把已采集但还没发出的音频尽快发完，再发结束帧
+      while (live.queue.length) {
+        const chunk = live.queue.shift();
+        if (!sendLiveFrame(live, s, buildIatFrame(live.cfg, 1, chunk))) break;
+        s.sent += chunk.length;
+      }
+      endLiveSession(live, s);
+      setTimeout(() => {
+        if (!finished) {
+          if (live.current === s) finishLiveSession(live, s);
+          else finish();
+        }
+      }, 5000);
+    });
+  }
+
+  /* ---------- 麦克风 PCM 采集（16k 单声道） ---------- */
+  function createStreamResampler(fromRate, toRate) {
+    if (fromRate === toRate) return block => block;
+    const ratio = fromRate / toRate;
+    let carry = new Float32Array(0);
+    let pos = 0;
+    return function (block) {
+      const data = new Float32Array(carry.length + block.length);
+      data.set(carry, 0);
+      data.set(block, carry.length);
+      if (data.length < 2) { carry = data; return new Float32Array(0); }
+      const outLen = Math.max(0, Math.floor((data.length - 1 - pos) / ratio) + 1);
+      const out = new Float32Array(outLen);
+      let i = pos;
+      for (let k = 0; k < outLen; k++) {
+        const i0 = Math.floor(i);
+        const f = i - i0;
+        const a = data[i0];
+        const b = data[Math.min(i0 + 1, data.length - 1)];
+        out[k] = a + (b - a) * f;
+        i += ratio;
+      }
+      const keepFrom = Math.min(Math.floor(i), data.length);
+      carry = data.slice(keepFrom);
+      pos = i - keepFrom;
+      return out;
+    };
+  }
+  function pushPcmBlock(live, res) {
+    if (!res || !res.length) return;
+    const ints = new Int16Array(res.length);
+    for (let i = 0; i < res.length; i++) {
+      const s = Math.max(-1, Math.min(1, res[i]));
+      ints[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+    }
+    const carry = live.pcmCarry;
+    let all;
+    if (carry && carry.length) {
+      all = new Int16Array(carry.length + ints.length);
+      all.set(carry, 0);
+      all.set(ints, carry.length);
+    } else {
+      all = ints;
+    }
+    let off = 0;
+    while (all.length - off >= IAT_FRAME_SAMPLES) {
+      live.queue.push(all.slice(off, off + IAT_FRAME_SAMPLES));
+      off += IAT_FRAME_SAMPLES;
+    }
+    live.pcmCarry = all.slice(off);
+  }
+  async function attachAudioWorklet(ctx, source, onBlock) {
+    const code = [
+      'class PCMTap extends AudioWorkletProcessor {',
+      '  constructor(){ super(); this.buf = []; this.len = 0; }',
+      '  process(inputs){',
+      '    const ch = inputs[0] && inputs[0][0];',
+      '    if (ch) {',
+      '      this.buf.push(new Float32Array(ch)); this.len += ch.length;',
+      '      if (this.len >= 1024) {',
+      '        const out = new Float32Array(this.len); let o = 0;',
+      '        for (const b of this.buf) { out.set(b, o); o += b.length; }',
+      '        this.buf = []; this.len = 0;',
+      '        this.port.postMessage(out, [out.buffer]);',
+      '      }',
+      '    }',
+      '    return true;',
+      '  }',
+      '}',
+      'registerProcessor("pcm-tap", PCMTap);'
+    ].join('\n');
+    const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+    try {
+      await ctx.audioWorklet.addModule(url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    const node = new AudioWorkletNode(ctx, 'pcm-tap');
+    node.port.onmessage = e => onBlock(e.data);
+    source.connect(node);
+    return node;
+  }
+  function attachScriptProcessor(ctx, source, onBlock) {
+    const node = ctx.createScriptProcessor(2048, 1, 1);
+    node.onaudioprocess = e => onBlock(new Float32Array(e.inputBuffer.getChannelData(0)));
+    source.connect(node);
+    return node;
+  }
+  async function startPcmCapture(stream, live, ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!ctx) {
+      try { ctx = new AC({ sampleRate: ASR_SR }); } catch (_) { ctx = new AC(); }
+    }
+    try { if (ctx.state === 'suspended') await ctx.resume(); } catch (_) {}
+    const source = ctx.createMediaStreamSource(stream);
+    const resampler = createStreamResampler(ctx.sampleRate, ASR_SR);
+    const sink = ctx.createGain();
+    sink.gain.value = 0;
+    live.pcmCarry = new Int16Array(0);
+    const onBlock = block => { if (!live.dead) pushPcmBlock(live, resampler(block)); };
+    let node;
+    try {
+      if (ctx.audioWorklet && window.AudioWorkletNode) node = await attachAudioWorklet(ctx, source, onBlock);
+      else node = attachScriptProcessor(ctx, source, onBlock);
+    } catch (err) {
+      console.warn('[PCM] AudioWorklet 失败，改用 ScriptProcessor', err);
+      node = attachScriptProcessor(ctx, source, onBlock);
+    }
+    node.connect(sink);
+    sink.connect(ctx.destination);
+    live.audioCtx = ctx;
+    live.pcmSource = source;
+    live.pcmNode = node;
+    live.pcmSink = sink;
+  }
+  function stopPcmCapture(live) {
+    if (!live) return;
+    try {
+      if (live.pcmNode) {
+        if (live.pcmNode.port) live.pcmNode.port.onmessage = null;
+        if (live.pcmNode.onaudioprocess) live.pcmNode.onaudioprocess = null;
+        live.pcmNode.disconnect();
+      }
+    } catch (_) {}
+    try { if (live.pcmSource) live.pcmSource.disconnect(); } catch (_) {}
+    try { if (live.pcmSink) live.pcmSink.disconnect(); } catch (_) {}
+    try { if (live.audioCtx && live.audioCtx.state !== 'closed' && live.audioCtx.close) live.audioCtx.close(); } catch (_) {}
+    live.audioCtx = live.pcmSource = live.pcmNode = live.pcmSink = null;
+  }
+
+  /* ---------- 录完后整段分段转写（重试 / 旧录音补转） ---------- */
   function transcribePCM(int16, onProgress) {
     return new Promise(async (resolve, reject) => {
       const cfg = getASRConfig();
@@ -1513,10 +2305,10 @@
       let pumpTimer = null;
       let watchdog = null;
       const segs = new Map();
-      const bytes = new Uint8Array(int16.buffer);
-      const total = bytes.length;
-      let sent = 0;
+      const totalSamples = int16.length;
+      let sentSamples = 0;
 
+      const fullText = () => joinIatSegs(segs);
       const cleanup = () => {
         clearTimeout(pumpTimer);
         clearTimeout(watchdog);
@@ -1538,35 +2330,11 @@
       };
       const armWatchdog = () => {
         clearTimeout(watchdog);
-        watchdog = setTimeout(() => fail(new Error('转写超时，可手动输入。')), Math.max(60000, (total / 32000) * 1000 + 30000));
-      };
-
-      const sendFrame = (status, chunk) => {
-        if (!ws || ws.readyState !== 1) return;
-        const frame = {};
-        if (status === 0) {
-          frame.common = { app_id: cfg.appId };
-          frame.business = {
-            language: 'zh_cn',
-            domain: 'iat',
-            accent: 'mandarin',
-            vad_eos: 3000,
-            dwa: 'wpgs',
-            ptt: 1
-          };
-        }
-        if (status === 2) {
-          // 官方文档规定的结束帧：只需 status=2
-          frame.data = { status: 2 };
-        } else {
-          frame.data = {
-            status,
-            format: 'audio/L16;rate=16000',
-            encoding: 'raw',
-            audio: chunk ? bytesToB64(chunk) : ''
-          };
-        }
-        try { ws.send(JSON.stringify(frame)); } catch (e) { fail(new Error('发送音频失败，可手动输入。')); }
+        watchdog = setTimeout(() => {
+          const full = fullText();
+          if (full.trim()) finish(full);
+          else fail(new Error('转写超时，可手动输入。'));
+        }, 30000);
       };
 
       try {
@@ -1580,13 +2348,24 @@
         armWatchdog();
         const pump = () => {
           if (settled) return;
-          if (sent < total) {
-            const end = Math.min(sent + 1280, total);
-            sendFrame(sent === 0 ? 0 : 1, bytes.subarray(sent, end));
-            sent = end;
-            pumpTimer = setTimeout(pump, 40);
+          if (sentSamples < totalSamples) {
+            const end = Math.min(sentSamples + IAT_FRAME_SAMPLES, totalSamples);
+            let chunk = int16.subarray(sentSamples, end);
+            if (chunk.length < IAT_FRAME_SAMPLES) {
+              const padded = new Int16Array(IAT_FRAME_SAMPLES);
+              padded.set(chunk, 0);
+              chunk = padded;
+            }
+            let frame;
+            try {
+              frame = buildIatFrame(cfg, sentSamples === 0 ? 0 : 1, chunk);
+            } catch (e) { fail(new Error('发送音频失败，可手动输入。')); return; }
+            try { ws.send(frame); } catch (e) { fail(new Error('发送音频失败，可手动输入。')); return; }
+            sentSamples = end;
+            armWatchdog();
+            pumpTimer = setTimeout(pump, BATCH_FRAME_MS);
           } else {
-            sendFrame(2, null);
+            try { ws.send(buildIatFrame(cfg, 2, null)); } catch (e) {}
           }
         };
         pump();
@@ -1610,19 +2389,15 @@
             for (let i = r.rg[0]; i <= r.rg[1]; i++) segs.delete(i);
           }
           segs.set(sn, text);
-          const full = Array.from(segs.entries()).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('');
-          if (onProgress) onProgress(full, total ? sent / total : 0);
+          if (onProgress) onProgress(fullText(), totalSamples ? sentSamples / totalSamples : 0);
         }
-        if (d.status === 2) {
-          const full = Array.from(segs.entries()).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('');
-          finish(full);
-        }
+        if (d.status === 2) finish(fullText());
       };
 
       ws.onerror = () => fail(new Error('转写连接失败：检查网络、密钥和白名单，可手动输入。'));
       ws.onclose = () => {
         if (!settled) {
-          const full = Array.from(segs.entries()).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('');
+          const full = fullText();
           if (full.trim()) finish(full);
           else fail(new Error('转写连接中断，可手动输入。'));
         }
@@ -1938,10 +2713,480 @@
   });
 
   /* ============================================================
+     汇总页（做得好 / 学到 / 按天）+ 月份选择 + 学到详情
+     ============================================================ */
+  const sum = {
+    mode: null,
+    month: null,
+    expandedDay: null,
+    detailId: null,
+    detailUrl: null,
+    detailTextTimer: null,
+    detailTitleTimer: null,
+    flushDetail: null
+  };
+
+  function deriveTitleFromText(text, hasAudio) {
+    const t = (text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return hasAudio ? '（未转写录音）' : '（无文字）';
+    let head = t.split(/[。！？!?]/)[0].trim();
+    if (!head) head = t;
+    head = head.replace(/^[\s，,、；;：:]+|[\s，,、；;：:]+$/g, '');
+    if (!head) head = t;
+    if (head.length > 24) head = head.slice(0, 24) + '…';
+    return head;
+  }
+  function learnTitle(rec) {
+    if (rec && typeof rec.title === 'string' && rec.title.trim()) return rec.title.trim();
+    return deriveTitleFromText(rec && rec.text, !!(rec && rec.audio));
+  }
+  function fmtDur(sec) {
+    if (!sec) return '';
+    const s = Math.max(1, Math.round(sec));
+    return `${Math.floor(s / 60)}:${pad(s % 60)}`;
+  }
+
+  function setSubpageActive(pageId) {
+    $$('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
+    $$('.tab').forEach(b => {
+      const on = b.dataset.tab === 'month';
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-current', on ? 'page' : 'false');
+    });
+    window.scrollTo(0, 0);
+  }
+
+  async function openSummary(mode) {
+    if (!state.subpage) state.monthScrollY = window.scrollY || 0;
+    state.subpage = mode;
+    sum.mode = mode;
+    sum.month = state.month;
+    sum.expandedDay = null;
+    sum.flushDetail = null;
+    setSubpageActive('page-sum-' + mode);
+    await renderSummary(mode);
+  }
+  function backToMonth() {
+    const y = state.monthScrollY || 0;
+    state.subpage = null;
+    sum.mode = null;
+    state.tab = 'month';
+    showTab('month');
+    requestAnimationFrame(() => window.scrollTo(0, y));
+  }
+
+  async function renderSummary(mode) {
+    const month = sum.month;
+    const [daysAll, learnsAll] = await Promise.all([idb.getAll('days'), idb.getAll('learnings')]);
+    if (state.subpage !== mode || sum.month !== month) return;
+    const days = daysAll.filter(d => (d.date || '').startsWith(month));
+    const learns = learnsAll.filter(l => (l.date || '').startsWith(month));
+    if (mode === 'good') renderGoodSummary(month, days);
+    else if (mode === 'learn') renderLearnSummary(month, learns);
+    else if (mode === 'days') renderDaysSummary(month, days, learns);
+  }
+
+  function renderGoodSummary(month, days) {
+    const [y, m] = month.split('-').map(Number);
+    $('#goodSumMonthLabel').textContent = `${y}年${m}月`;
+    const list = $('#goodSumList');
+    list.innerHTML = '';
+    const withGood = days
+      .filter(d => Array.isArray(d.good) && d.good.length)
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    let total = 0;
+    for (const d of withGood) {
+      const card = document.createElement('article');
+      card.className = 'sum-day';
+      const head = document.createElement('div');
+      head.className = 'sum-day-head';
+      const dateEl = document.createElement('span');
+      dateEl.className = 'sum-date';
+      dateEl.textContent = dateFullCN(d.date);
+      const cnt = document.createElement('span');
+      cnt.className = 'sum-day-count';
+      cnt.textContent = `${d.good.length} 条`;
+      head.append(dateEl, cnt);
+      const ul = document.createElement('ul');
+      ul.className = 'sum-items';
+      for (const it of d.good) {
+        const li = document.createElement('li');
+        li.textContent = it.text;
+        ul.appendChild(li);
+      }
+      card.append(head, ul);
+      list.appendChild(card);
+      total += d.good.length;
+    }
+    $('#goodSumMeta').textContent = total ? `本月共 ${total} 条，分布在 ${withGood.length} 天` : '';
+    $('#goodSumEmpty').hidden = total > 0;
+  }
+
+  function renderLearnSummary(month, learns) {
+    const [y, m] = month.split('-').map(Number);
+    $('#learnSumMonthLabel').textContent = `${y}年${m}月`;
+    const list = $('#learnSumList');
+    list.innerHTML = '';
+    const sorted = learns.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    for (const rec of sorted) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'sum-learn-row';
+      row.setAttribute('aria-label', '打开：' + learnTitle(rec));
+
+      const dateCol = document.createElement('span');
+      dateCol.className = 'sum-learn-date';
+      const parts = (rec.date || '').split('-').map(Number);
+      const b = document.createElement('b');
+      b.textContent = `${parts[1] || ''}月${parts[2] || ''}日`;
+      const s = document.createElement('small');
+      const d = rec.date ? parseDate(rec.date) : new Date(rec.createdAt || Date.now());
+      s.textContent = `${WEEKDAYS[d.getDay()]} ${timeCN(rec.createdAt)}`;
+      dateCol.append(b, s);
+
+      const main = document.createElement('span');
+      main.className = 'sum-learn-main';
+      const title = document.createElement('span');
+      title.className = 'sum-learn-title';
+      title.textContent = learnTitle(rec);
+      const sub = document.createElement('span');
+      sub.className = 'sum-learn-sub';
+      if (rec.audio) {
+        sub.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0M12 17.5V21M8.5 21h7"/></svg>';
+        sub.appendChild(document.createTextNode('录音' + (rec.durationSec ? ' ' + fmtDur(rec.durationSec) : '')));
+      } else {
+        sub.textContent = '文字';
+      }
+      main.append(title, sub);
+
+      const chev = document.createElement('span');
+      chev.className = 'sum-learn-chev';
+      chev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%"><path d="M9 18l6-6-6-6"/></svg>';
+
+      row.append(dateCol, main, chev);
+      row.addEventListener('click', () => openLearnDetail(rec.id));
+      list.appendChild(row);
+    }
+    $('#learnSumMeta').textContent = sorted.length ? `本月共 ${sorted.length} 条 · 点开看录音和文字` : '';
+    $('#learnSumEmpty').hidden = sorted.length > 0;
+  }
+
+  function renderDaysSummary(month, days, learns) {
+    const [y, m] = month.split('-').map(Number);
+    $('#daysSumMonthLabel').textContent = `${y}年${m}月`;
+    const map = new Map();
+    const ensure = date => {
+      if (!map.has(date)) map.set(date, { date, day: null, learns: [] });
+      return map.get(date);
+    };
+    for (const d of days) if (d.date && dayHasContent(d)) ensure(d.date).day = d;
+    for (const l of learns) if (l.date) ensure(l.date).learns.push(l);
+    const dates = Array.from(map.keys()).sort((a, b) => b.localeCompare(a));
+    const list = $('#daysSumList');
+    list.innerHTML = '';
+    for (const date of dates) {
+      const entry = map.get(date);
+      const day = entry.day;
+      const goodN = (day && day.good && day.good.length) || 0;
+      const learnN = entry.learns.length;
+      const neutralN = (day && day.neutral && day.neutral.length) || 0;
+      const isOpen = sum.expandedDay === date;
+
+      const row = document.createElement('section');
+      row.className = 'day-row' + (isOpen ? ' open' : '');
+      const head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'day-row-head';
+      head.setAttribute('aria-expanded', String(isOpen));
+      const left = document.createElement('span');
+      const drDate = document.createElement('span');
+      drDate.className = 'dr-date';
+      drDate.textContent = dateFullCN(date);
+      const drSub = document.createElement('span');
+      drSub.className = 'dr-sub';
+      const bits = [];
+      if (goodN) bits.push(`做得好 ${goodN} 条`);
+      if (learnN) bits.push(`学到 ${learnN} 条`);
+      if (neutralN) bits.push(`中性观察 ${neutralN} 条`);
+      drSub.textContent = bits.join(' · ') || '有记录';
+      left.append(drDate, drSub);
+      const chev = document.createElement('span');
+      chev.className = 'chev';
+      chev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%"><path d="M6 9l6 6 6-6"/></svg>';
+      head.append(left, chev);
+      head.addEventListener('click', () => {
+        sum.expandedDay = sum.expandedDay === date ? null : date;
+        renderSummary('days');
+      });
+      row.appendChild(head);
+
+      if (isOpen) {
+        const body = document.createElement('div');
+        body.className = 'day-row-body';
+        const tags = [];
+        if (day) {
+          if (day.sleep != null) tags.push(`睡眠：${SLEEP_LABELS[day.sleep]}`);
+          if (day.energy != null) tags.push(`精力：${ENERGY_LABELS[day.energy]}`);
+        }
+        if (tags.length) {
+          const tg = document.createElement('div');
+          tg.className = 'day-tags';
+          for (const t of tags) {
+            const sp = document.createElement('span');
+            sp.className = 'day-tag';
+            sp.textContent = t;
+            tg.appendChild(sp);
+          }
+          body.appendChild(tg);
+        }
+        const addSec = (title, items) => {
+          if (!items || !items.length) return;
+          const sec = document.createElement('div');
+          sec.className = 'day-sec';
+          const h = document.createElement('h3');
+          h.textContent = title;
+          const ul = document.createElement('ul');
+          ul.className = 'sum-items';
+          for (const it of items) {
+            const li = document.createElement('li');
+            li.textContent = it.text;
+            ul.appendChild(li);
+          }
+          sec.append(h, ul);
+          body.appendChild(sec);
+        };
+        if (day) {
+          addSec('做得好的点', day.good);
+          addSec('中性观察', day.neutral);
+        }
+        if (entry.learns.length) {
+          const sec = document.createElement('div');
+          sec.className = 'day-sec';
+          const h = document.createElement('h3');
+          h.textContent = '学到';
+          sec.appendChild(h);
+          const sortedL = entry.learns.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          for (const rec of sortedL) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'day-learn-item';
+            const sp = document.createElement('span');
+            sp.textContent = learnTitle(rec);
+            const ch = document.createElement('span');
+            ch.textContent = '›';
+            ch.style.cssText = 'flex:none;color:var(--ink-3);font-size:16px';
+            btn.append(sp, ch);
+            btn.addEventListener('click', () => openLearnDetail(rec.id));
+            sec.appendChild(btn);
+          }
+          body.appendChild(sec);
+        }
+        row.appendChild(body);
+      }
+      list.appendChild(row);
+    }
+    $('#daysSumMeta').textContent = dates.length ? `本月 ${dates.length} 天有记录 · 点某天展开看内容` : '';
+    $('#daysSumEmpty').hidden = dates.length > 0;
+  }
+
+  /* ---------- 学到详情 ---------- */
+  function revokeDetailUrl() {
+    if (sum.detailUrl) {
+      try { URL.revokeObjectURL(sum.detailUrl); } catch (_) {}
+      sum.detailUrl = null;
+    }
+  }
+  async function openLearnDetail(id) {
+    const rec = await idb.get('learnings', id);
+    if (!rec) { showToast('这条记录已不存在'); return; }
+    revokeDetailUrl();
+    sum.flushDetail = null;
+    sum.detailFrom = (state.subpage === 'days') ? 'days' : 'learn';
+    sum.detailId = id;
+    state.subpage = 'detail';
+    setSubpageActive('page-learn-detail');
+    renderLearnDetail(rec);
+  }
+  function renderLearnDetail(rec) {
+    const body = $('#detailBody');
+    body.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'detail-card';
+    const meta = document.createElement('div');
+    meta.className = 'detail-meta';
+    meta.textContent = `${dateFullCN(rec.date)} ${timeCN(rec.createdAt)}` +
+      (rec.audio ? (rec.durationSec ? ` · 录音 ${fmtDur(rec.durationSec)}` : ' · 有录音') : '');
+    const titleLabel = document.createElement('div');
+    titleLabel.className = 'detail-title-label';
+    titleLabel.textContent = '标题（默认取首句，可修改）';
+    const titleInp = document.createElement('input');
+    titleInp.type = 'text';
+    titleInp.className = 'detail-title-input';
+    titleInp.maxLength = 60;
+    titleInp.value = (rec.title && rec.title.trim()) || deriveTitleFromText(rec.text, !!rec.audio);
+    titleInp.setAttribute('aria-label', '标题');
+    const ta = document.createElement('textarea');
+    ta.className = 'detail-text';
+    ta.rows = 4;
+    ta.value = rec.text || '';
+    ta.placeholder = rec.audio ? '（没有文字，可在这里补充）' : '（无文字）';
+    ta.setAttribute('aria-label', '完整文字');
+    card.append(meta, titleLabel, titleInp, ta);
+    if (rec.audio) {
+      const wrap = document.createElement('div');
+      wrap.className = 'detail-audio';
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.preload = 'metadata';
+      try {
+        const url = URL.createObjectURL(rec.audio);
+        sum.detailUrl = url;
+        audio.src = url;
+      } catch (_) {}
+      wrap.appendChild(audio);
+      card.appendChild(wrap);
+    }
+    const saveState = document.createElement('div');
+    saveState.className = 'detail-save-state';
+    saveState.textContent = '修改会自动保存';
+    body.append(card, saveState);
+
+    const id = rec.id;
+    const hasAudio = !!rec.audio;
+    const markSaving = () => { saveState.textContent = '正在保存…'; };
+    const markSaved = () => { saveState.textContent = '已保存'; };
+    const saveTitleNow = () => {
+      const v = titleInp.value.trim();
+      const d = deriveTitleFromText(ta.value, hasAudio);
+      return saveLearnTitle(id, (v && v !== d) ? v : '');
+    };
+    sum.flushDetail = async () => {
+      clearTimeout(sum.detailTextTimer);
+      clearTimeout(sum.detailTitleTimer);
+      await saveLearnText(id, ta.value);
+      await saveTitleNow();
+    };
+    ta.addEventListener('input', () => {
+      autoGrow(ta);
+      markSaving();
+      clearTimeout(sum.detailTextTimer);
+      sum.detailTextTimer = setTimeout(async () => {
+        await saveLearnText(id, ta.value);
+        markSaved();
+      }, 600);
+    });
+    titleInp.addEventListener('input', () => {
+      markSaving();
+      clearTimeout(sum.detailTitleTimer);
+      sum.detailTitleTimer = setTimeout(async () => {
+        await saveTitleNow();
+        markSaved();
+      }, 600);
+    });
+    titleInp.addEventListener('blur', () => {
+      if (!titleInp.value.trim()) titleInp.value = deriveTitleFromText(ta.value, hasAudio);
+    });
+    requestAnimationFrame(() => autoGrow(ta));
+  }
+  async function backFromDetail() {
+    const flush = sum.flushDetail;
+    sum.flushDetail = null;
+    if (flush) { try { await flush(); } catch (_) {} }
+    clearTimeout(sum.detailTextTimer);
+    clearTimeout(sum.detailTitleTimer);
+    revokeDetailUrl();
+    sum.detailId = null;
+    const target = sum.detailFrom === 'days' ? 'days' : 'learn';
+    sum.mode = target;
+    state.subpage = target;
+    setSubpageActive('page-sum-' + target);
+    await renderSummary(target);
+  }
+
+  /* ---------- 月份选择弹层 ---------- */
+  let monthPickerTarget = null;
+  async function collectMonths() {
+    const [daysAll, learnsAll] = await Promise.all([idb.getAll('days'), idb.getAll('learnings')]);
+    const map = new Map();
+    const ensure = m => {
+      if (!map.has(m)) map.set(m, { month: m, good: 0, learn: 0, days: new Set() });
+      return map.get(m);
+    };
+    for (const d of daysAll) {
+      if (!d.date || !dayHasContent(d)) continue;
+      const x = ensure(d.date.slice(0, 7));
+      x.days.add(d.date);
+      x.good += (d.good && d.good.length) || 0;
+    }
+    for (const l of learnsAll) {
+      if (!l.date) continue;
+      const x = ensure(l.date.slice(0, 7));
+      x.learn += 1;
+      x.days.add(l.date);
+    }
+    ensure(todayStr().slice(0, 7));
+    if (sum.month) ensure(sum.month);
+    return Array.from(map.values())
+      .sort((a, b) => b.month.localeCompare(a.month))
+      .map(x => ({
+        month: x.month,
+        summary: `做得好 ${x.good} · 学到 ${x.learn} · ${x.days.size} 天`
+      }));
+  }
+  async function openMonthSheet(target) {
+    monthPickerTarget = target;
+    const months = await collectMonths();
+    const list = $('#monthSheetList');
+    list.innerHTML = '';
+    for (const m of months) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sheet-month' + (m.month === sum.month ? ' current' : '');
+      const [yy, mo] = m.month.split('-').map(Number);
+      const label = document.createElement('span');
+      label.textContent = `${yy}年${mo}月`;
+      const cnt = document.createElement('span');
+      cnt.className = 'sm-count';
+      cnt.textContent = m.summary + (m.month === sum.month ? ' · 当前' : '');
+      btn.append(label, cnt);
+      btn.addEventListener('click', () => {
+        const targetMode = monthPickerTarget;
+        closeMonthSheet();
+        sum.month = m.month;
+        sum.expandedDay = null;
+        if (targetMode) renderSummary(targetMode);
+      });
+      list.appendChild(btn);
+    }
+    const bd = $('#monthSheet');
+    bd.hidden = false;
+    requestAnimationFrame(() => bd.classList.add('show'));
+  }
+  function closeMonthSheet() {
+    const bd = $('#monthSheet');
+    bd.classList.remove('show');
+    setTimeout(() => {
+      if (!bd.classList.contains('show')) bd.hidden = true;
+    }, 190);
+  }
+
+  $('#statDaysBtn').addEventListener('click', () => openSummary('days'));
+  $('#statGoodBtn').addEventListener('click', () => openSummary('good'));
+  $('#statLearnBtn').addEventListener('click', () => openSummary('learn'));
+  $$('.sub-back[data-back="month"]').forEach(b => b.addEventListener('click', backToMonth));
+  $('#detailBack').addEventListener('click', backFromDetail);
+  $$('.month-pick-btn').forEach(b => b.addEventListener('click', () => openMonthSheet(b.dataset.monthBtn)));
+  $('#monthSheetClose').addEventListener('click', closeMonthSheet);
+  $('#monthSheet').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeMonthSheet();
+  });
+
+  /* ============================================================
      标签页切换
      ============================================================ */
   function showTab(name) {
     state.tab = name;
+    state.subpage = null;
     $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
     $$('.tab').forEach(b => {
       const on = b.dataset.tab === name;
@@ -1965,6 +3210,10 @@
       const ta = card.querySelector('.learn-text');
       if (id && ta) flushLearnTextSave(id, ta.value);
     });
+    if (sum.flushDetail) {
+      const f = sum.flushDetail;
+      try { f().catch(() => {}); } catch (_) {}
+    }
   }
 
   function setupUsage() {
